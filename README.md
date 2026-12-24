@@ -1,6 +1,6 @@
 # kb-sync-mini
 
-Daily job that scrapes a public help center, converts articles to Markdown, and syncs the delta into an OpenAI vector store for a support assistant.
+Daily job that scrapes the public OptiSigns Help Center, converts articles to Markdown, and syncs only new or changed files into an OpenAI vector store.
 
 ## Setup
 
@@ -11,23 +11,61 @@ pip install -r requirements.txt
 cp .env.sample .env
 ```
 
-Fill in `OPENAI_API_KEY` in `.env`. Do not commit `.env`.
+Set `OPENAI_API_KEY` in `.env`. Never commit `.env`.
 
 ## Run locally
+
+Scrape Markdown only:
+
+```bash
+SCRAPE_ONLY=1 python main.py
+```
+
+Full scrape + delta upload:
 
 ```bash
 python main.py
 ```
 
+The job logs `added`, `updated`, `skipped`, uploaded file count, and estimated embedded chunks.
+
+## Chunking
+
+OpenAI File Search chunks each Markdown file with a static strategy of **800 tokens** and **400 token overlap**. Chunk counts in the logs are estimated with `tiktoken` (`cl100k_base`) because the Vector Store API does not return a chunk total.
+
+Each Markdown file starts with the article title and an `Article URL:` line so the assistant can cite sources.
+
+## Assistant
+
+In OpenAI Playground, attach File Search to the vector store printed by `main.py` and use this system prompt:
+
+```
+You are OptiBot, the customer-support bot for OptiSigns.com.
+• Tone: helpful, factual, concise.
+• Only answer using the uploaded docs.
+• Max 5 bullet points; else link to the doc.
+• Cite up to 3 "Article URL:" lines per reply.
+```
+
+Sample question: `How do I add a YouTube video?`
+
 ## Docker
 
 ```bash
 docker build -t kb-sync-mini .
-docker run --env-file .env kb-sync-mini
+docker run --rm -e API_KEY="$OPENAI_API_KEY" kb-sync-mini
 ```
 
-The container runs once and exits.
+The container runs once and exits `0`.
 
-## Status
+## Daily job logs
 
-Project scaffold is in place. Scraper, vector-store upload, Docker image, and daily schedule land in the next commits.
+Schedule the same image once per day on Railway, Render, or Fly.io. After the first cloud run, put the public log URL here:
+
+- Daily job logs: _pending deployment_
+
+## Tests
+
+```bash
+pytest -q
+```

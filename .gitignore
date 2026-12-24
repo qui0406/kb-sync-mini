@@ -22,3 +22,4 @@ __pycache__/
 logs/
 *.log
 data/state.json
+data/articles/*.md
