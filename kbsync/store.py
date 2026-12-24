@@ -26,6 +26,14 @@ CHUNKING_STRATEGY = {
 UPLOAD_WORKERS = 8
 
 
+def classify_remote_file(remote: dict[str, str] | None, digest: str) -> str:
+    if remote and remote.get("content_hash") == digest and remote.get("status") == "completed":
+        return "skipped"
+    if remote:
+        return "updated"
+    return "added"
+
+
 class VectorStoreSync:
     def __init__(self, settings: Settings) -> None:
         if not settings.openai_api_key:
@@ -45,12 +53,13 @@ class VectorStoreSync:
             markdown = markdown_by_id[article["id"]]
             digest = content_hash(markdown)
             current = remote.get(article_id)
+            action = classify_remote_file(current, digest)
 
-            if current and current["content_hash"] == digest and current["status"] == "completed":
+            if action == "skipped":
                 skipped += 1
                 continue
 
-            if current:
+            if action == "updated":
                 self._delete_remote_file(current["file_id"])
                 updated += 1
             else:

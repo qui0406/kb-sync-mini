@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import re
-from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, NavigableString
 from markdownify import markdownify as to_markdown
@@ -31,7 +30,6 @@ def content_hash(text: str) -> str:
 def html_to_markdown(html: str, page_url: str) -> str:
     soup = BeautifulSoup(html or "", "html.parser")
     _unwrap_noise(soup)
-    _rewrite_urls(soup, page_url)
     _promote_callout_tables(soup)
     markdown = to_markdown(
         str(soup),
@@ -66,20 +64,6 @@ def _unwrap_noise(soup: BeautifulSoup) -> None:
     for anchor in soup.find_all("a", attrs={"name": True}):
         if not anchor.get("href") and not anchor.get_text(strip=True):
             anchor.decompose()
-
-
-def _rewrite_urls(soup: BeautifulSoup, page_url: str) -> None:
-    base = page_url or HELP_CENTER_ORIGIN
-    for tag, attr in (("a", "href"), ("img", "src")):
-        for node in soup.find_all(tag):
-            value = node.get(attr)
-            if not value:
-                continue
-            # Keep in-page anchors relative; absolutize everything else so
-            # citations and related-article links stay usable.
-            if attr == "href" and value.startswith("#"):
-                continue
-            node[attr] = urljoin(base, value)
 
 
 def _promote_callout_tables(soup: BeautifulSoup) -> None:

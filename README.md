@@ -33,7 +33,7 @@ The job logs `added`, `updated`, `skipped`, uploaded file count, and estimated e
 
 OpenAI File Search chunks each Markdown file with a static strategy of **800 tokens** and **400 token overlap**. Chunk counts in the logs are estimated with `tiktoken` (`cl100k_base`) because the Vector Store API does not return a chunk total.
 
-Each Markdown file starts with the article title and an `Article URL:` line so the assistant can cite sources.
+Each Markdown file starts with the article title and an `Article URL:` line so the assistant can cite sources. Relative article links, `#` anchors, headings, and code blocks are preserved.
 
 ## Assistant
 
@@ -49,9 +49,9 @@ You are OptiBot, the customer-support bot for OptiSigns.com.
 
 Sample question: `How do I add a YouTube video?`
 
-![Playground answer for adding a YouTube video](docs/assistant-youtube.png)
+![Playground answer for adding a YouTube video, with the cited article URL](docs/assistant-youtube.png)
 
-File Search is attached to vector store `kb-sync-mini`. Extra screenshots: `docs/assistant-vector-store.png`, `docs/assistant-file-search.png`.
+The cited source is `https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns`. Extra screenshots: `docs/assistant-citation.png`, `docs/assistant-vector-store.png`, `docs/assistant-file-search.png`.
 
 ## Docker
 
