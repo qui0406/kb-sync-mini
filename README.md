@@ -49,6 +49,10 @@ You are OptiBot, the customer-support bot for OptiSigns.com.
 
 Sample question: `How do I add a YouTube video?`
 
+![Playground answer for adding a YouTube video](docs/assistant-youtube.png)
+
+File Search is attached to vector store `kb-sync-mini`. Extra screenshots: `docs/assistant-vector-store.png`, `docs/assistant-file-search.png`.
+
 ## Docker
 
 ```bash
