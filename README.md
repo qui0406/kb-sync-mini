@@ -64,9 +64,10 @@ The container runs once and exits `0`.
 
 ## Daily job logs
 
-Schedule the same image once per day on Railway, Render, or Fly.io. After the first cloud run, put the public log URL here:
+The job runs once per day at 17:00 UTC on Railway.
 
-- Daily job logs: _pending deployment_
+- Daily job logs: https://railway.com/project/c6ea6ef6-5f3a-4398-a42d-2715aeb5039a?environmentId=86b6512c-1dc6-4dfd-938a-5a0f54621528
+- Last run artefact: `docs/railway-last-run.txt`
 
 ## Tests
 
