@@ -17,6 +17,7 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+.railway/
 
 # Runtime artifacts
 logs/
